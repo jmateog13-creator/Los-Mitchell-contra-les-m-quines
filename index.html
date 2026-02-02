@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projecte Mitchell - 1r ESO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Kalam:wght@700&family=Bangers&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --m-yellow: #FFD700;
+            --m-pink: #FF007A;
+            --m-cyan: #00D1FF;
+            --m-black: #1A1A1A;
+            --m-white: #F0F0F0;
+        }
+
+        body {
+            background-color: var(--m-black);
+            /* Halftone pattern effect */
+            background-image:
+                radial-gradient(var(--m-white) 1px, transparent 1px),
+                radial-gradient(var(--m-white) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            font-family: 'Kalam', cursive;
+            overflow: hidden;
+            color: var(--m-black);
+        }
+
+        /* FONTS */
+        .f-marker {
+            font-family: 'Permanent Marker', cursive;
+        }
+
+        .f-bangers {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+        }
+
+        /* SLIDER LOGIC */
+        .slide {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            padding: 1rem;
+            box-sizing: border-box;
+            overflow-y: auto;
+            /* Allow scroll on small screens */
+        }
+
+        .active-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            z-index: 10;
+        }
+
+        /* KATIE VISION STYLES */
+        .paper-cut {
+            background: white;
+            padding: 2rem;
+            position: relative;
+            /* Jagged edges via clip-path */
+            clip-path: polygon(0% 2%, 2% 0%, 10% 1%, 15% 0%, 25% 2%, 30% 0%, 40% 1%, 50% 0%, 60% 2%, 70% 0%, 80% 1%, 90% 0%, 100% 2%,
+                    98% 10%, 100% 20%, 98% 30%, 100% 40%, 98% 50%, 100% 60%, 99% 70%, 100% 80%, 98% 90%, 100% 100%,
+                    90% 98%, 80% 100%, 70% 98%, 60% 100%, 50% 99%, 40% 100%, 30% 98%, 20% 100%, 10% 99%, 0% 100%,
+                    2% 90%, 0% 80%, 1% 70%, 0% 60%, 2% 50%, 0% 40%, 1% 30%, 0% 20%, 2% 10%);
+            box-shadow: 10px 10px 0px var(--m-cyan);
+        }
+
+        .tape {
+            position: absolute;
+            height: 40px;
+            width: 150px;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-left: 2px dashed rgba(0, 0, 0, 0.1);
+            border-right: 2px dashed rgba(0, 0, 0, 0.1);
+            transform: rotate(-35deg);
+            top: -15px;
+            left: -40px;
+            z-index: 20;
+            backdrop-filter: blur(2px);
+        }
+
+        .tape-tr {
+            transform: rotate(35deg);
+            top: -15px;
+            left: auto;
+            right: -40px;
+        }
+
+        .neon-title {
+            color: var(--m-yellow);
+            text-shadow:
+                4px 4px 0px var(--m-pink),
+                -2px -2px 0px var(--m-cyan),
+                4px 4px 10px rgba(0, 0, 0, 0.5);
+            /* vibration animation */
+            animation: shake 2.5s infinite;
+        }
+
+        .comic-bubble {
+            background: var(--m-white);
+            border: 4px solid var(--m-black);
+            border-radius: 50% 50% 50% 5% / 20% 40% 60% 5%;
+            padding: 1rem 2rem;
+            position: relative;
+            transform: rotate(-2deg);
+        }
+
+        .comic-panel {
+            background: white;
+            border: 4px solid var(--m-black);
+            box-shadow: 8px 8px 0px var(--m-pink);
+            transition: transform 0.2s;
+        }
+
+        .comic-panel:hover {
+            transform: scale(1.05) rotate(1deg);
+            z-index: 20;
+        }
+
+        .sticker {
+            position: absolute;
+            pointer-events: none;
+            filter: drop-shadow(3px 3px 0px rgba(0, 0, 0, 0.3));
+        }
+
+        /* ANIMATIONS */
+        @keyframes shake {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            2% {
+                transform: rotate(-1deg);
+            }
+
+            4% {
+                transform: rotate(1deg);
+            }
+
+            6% {
+                transform: rotate(0deg);
+            }
+
+            90% {
+                transform: rotate(0deg);
+            }
+
+            92% {
+                transform: rotate(2deg);
+            }
+
+            94% {
+                transform: rotate(-2deg);
+            }
+
+            96% {
+                transform: rotate(0deg);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(5deg);
+            }
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            80% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.0);
+                opacity: 1;
+            }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .pop-in {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* BUTTONS */
+        .btn-katie {
+            background: var(--m-yellow);
+            border: 3px solid var(--m-black);
+            color: var(--m-black);
+            font-family: 'Bangers', cursive;
+            font-size: 1.5rem;
+            padding: 10px 30px;
+            transform: rotate(-2deg);
+            box-shadow: 4px 4px 0px var(--m-pink);
+            transition: all 0.1s;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .btn-katie:hover {
+            transform: rotate(1deg) scale(1.1);
+            background: var(--m-cyan);
+            box-shadow: 6px 6px 0px var(--m-black);
+        }
+
+        .btn-katie:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px var(--m-black);
+        }
+
+        /* UTILS */
+        .text-stroke {
+            -webkit-text-stroke: 1px var(--m-black);
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- DECORATIVE STICKERS (GLOBAL) -->
+    <!-- Triangle -->
+    <svg class="sticker floating" style="top: 10%; left: 5%; width: 60px; animation-delay: 0s;" viewBox="0 0 100 100">
+        <path d="M50 10 L90 90 L10 90 Z" fill="none" stroke="var(--m-cyan)" stroke-width="5" stroke-linejoin="round" />
+        <path d="M50 25 L75 75 L25 75 Z" fill="var(--m-yellow)" stroke="none" />
+    </svg>
+
+    <!-- Squiggle -->
+    <svg class="sticker floating" style="bottom: 15%; right: 5%; width: 80px; animation-delay: 1s;"
+        viewBox="0 0 200 50">
+        <path d="M10 25 Q30 5, 50 25 Q70 45, 90 25 Q110 5, 130 25 Q150 45, 170 25" fill="none" stroke="var(--m-pink)"
+            stroke-width="8" stroke-linecap="round" />
+    </svg>
+
+    <!-- Star -->
+    <svg class="sticker floating" style="top: 20%; right: 15%; width: 50px; animation-delay: 2s;" viewBox="0 0 100 100">
+        <polygon points="50,5 61,35 95,35 68,57 79,91 50,70 21,91 32,57 5,35 39,35" fill="var(--m-yellow)"
+            stroke="var(--m-black)" stroke-width="3" />
+    </svg>
+
+    <!-- SLIDE 1: INTRO -->
+    <section id="slide1" class="slide active-slide">
+        <div class="relative z-10 text-center max-w-4xl mx-auto">
+            <!-- Glitchy Background Shape behind text -->
+            <div class="absolute inset-0 bg-black opacity-20 transform rotate-3 scale-110 blur-xl -z-10"></div>
+
+            <h1 class="f-bangers text-7xl md:text-9xl mb-2 neon-title tracking-wider leading-none">REBEL·LIÓ<br>CREATIVA
+            </h1>
+
+            <div class="inline-block transform -rotate-2 mt-4">
+                <div class="bg-white p-2 border-2 border-black shadow-[6px_6px_0px_#FF007A]">
+                    <p class="text-2xl md:text-4xl f-marker text-black px-4">Projecte Arts: Projecte Mitchell</p>
+                </div>
+            </div>
+
+            <div class="mt-8 relative">
+                <div class="comic-bubble inline-block mx-4">
+                    <p class="text-xl font-bold">Avui deixem de ser espectadors...</p>
+                </div>
+                <div class="comic-bubble inline-block mx-4 transform rotate-2 bg-yellow-300">
+                    <p class="text-xl font-bold">...per ser CREADORS! 🎥</p>
+                </div>
+            </div>
+
+            <!-- "Hand-drawn" Start Button -->
+            <div class="mt-12">
+                <button onclick="nextSlide()" class="btn-katie text-3xl">COMENÇAR!</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 2: ACT 1 TANDEM -->
+    <section id="slide2" class="slide">
+        <div class="paper-cut max-w-7xl w-full mx-auto transform rotate-1 flex flex-col h-full">
+            <div class="tape"></div>
+            <div class="tape tape-tr"></div>
+
+            <div class="flex flex-col md:flex-row gap-8 h-full">
+                <!-- Left: Instructions -->
+                <div class="md:w-1/3 flex flex-col justify-center text-center md:text-left">
+                    <h2 class="f-bangers text-5xl text-stroke mb-4 drop-shadow-[4px_4px_0_var(--m-pink)]"
+                        style="color: var(--m-cyan);">ACT 1: EL TÀNDEM</h2>
+
+                    <div class="space-y-4 mb-6">
+                        <div
+                            class="transform -rotate-1 bg-yellow-100 p-3 border-2 border-black shadow-[3px_3px_0_black]">
+                            <h3 class="f-marker text-2xl mb-1">✏️ ALUMNE A: ARTISTA</h3>
+                            <p class="text-lg leading-tight">Dibuixa a llapis un personatge fent una cosa normal.</p>
+                        </div>
+
+                        <div class="transform rotate-1 bg-pink-100 p-3 border-2 border-black shadow-[3px_3px_0_black]">
+                            <h3 class="f-marker text-2xl mb-1">✨ ALUMNE B: EDITOR</h3>
+                            <p class="text-lg leading-tight">Afegeix l'estil "Katie": línies, onomatopeies i retoladors!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Idea Generator 1 -->
+                    <div class="bg-black p-4 rounded-xl border-2 border-white relative mt-2">
+                        <p class="text-white f-bangers text-xl mb-2 text-center">NO TENS IDEES?</p>
+                        <button onclick="generateIdea(1)" class="w-full btn-katie text-lg py-1 mb-2">GENERAR IDEA
+                            💡</button>
+                        <div id="idea-box-1"
+                            class="bg-white min-h-[50px] flex items-center justify-center p-2 text-center f-marker transform -rotate-1 text-lg">
+                            prem el botó!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Gallery Grid -->
+                <div class="md:w-2/3 relative p-4">
+                    <div class="grid grid-cols-2 gap-4 h-full content-center">
+                        <!-- Image 1 -->
+                        <div
+                            class="relative transform -rotate-3 hover:rotate-0 transition-transform hover:z-20 duration-300">
+                            <div class="bg-white p-2 pb-8 border-4 border-black shadow-lg">
+                                <img src="imagen1.jpeg"
+                                    class="w-full h-32 md:h-48 object-cover border border-black filter contrast-125">
+                            </div>
+                            <div
+                                class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-8 bg-yellow-200/50 backdrop-blur border border-white/50 transform rotate-2">
+                            </div>
+                        </div>
+
+                        <!-- Image 2 -->
+                        <div
+                            class="relative transform rotate-2 hover:rotate-0 transition-transform hover:z-20 duration-300">
+                            <div class="bg-white p-2 pb-8 border-4 border-black shadow-lg">
+                                <img src="imagen2.jpeg"
+                                    class="w-full h-32 md:h-48 object-cover border border-black filter contrast-125">
+                            </div>
+                            <div
+                                class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-8 bg-pink-200/50 backdrop-blur border border-white/50 transform -rotate-44">
+                            </div>
+                        </div>
+
+                        <!-- Image 3 -->
+                        <div
+                            class="relative transform rotate-4 hover:rotate-0 transition-transform hover:z-20 duration-300">
+                            <div class="bg-white p-2 pb-8 border-4 border-black shadow-lg">
+                                <img src="imagen3.jpg"
+                                    class="w-full h-32 md:h-48 object-cover border border-black filter contrast-125">
+                            </div>
+                            <div
+                                class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-8 bg-cyan-200/50 backdrop-blur border border-white/50 transform rotate-12">
+                            </div>
+                        </div>
+
+                        <!-- Image 4 -->
+                        <div
+                            class="relative transform -rotate-2 hover:rotate-0 transition-transform hover:z-20 duration-300">
+                            <div class="bg-white p-2 pb-8 border-4 border-black shadow-lg">
+                                <img src="imagen4.jpg"
+                                    class="w-full h-32 md:h-48 object-cover border border-black filter contrast-125">
+                            </div>
+                            <div
+                                class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-8 bg-green-200/50 backdrop-blur border border-white/50 transform -rotate-6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stickers -->
+                    <div class="absolute top-0 right-0 text-6xl animate-bounce" style="animation-duration: 3s">✨</div>
+                    <div class="absolute bottom-10 left-10 text-6xl animate-bounce" style="animation-duration: 4s">🎨
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 3: ACT 2 COMIC -->
+    <section id="slide3" class="slide">
+        <div class="max-w-6xl w-full mx-auto">
+            <h2
+                class="f-bangers text-6xl text-center mb-6 text-white drop-shadow-[5px_5px_0_var(--m-pink)] transform -rotate-1">
+                ACT 2: MISSIÓ ATRAPATS</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                <!-- Left: Instructions & Ideas -->
+                <div class="flex flex-col gap-6">
+                    <div
+                        class="bg-white/90 p-6 border-4 border-black shadow-[8px_8px_0_var(--m-cyan)] transform rotate-1">
+                        <h3 class="f-marker text-3xl mb-4 underline decoration-wavy decoration-pink-500">Instruccions:
+                        </h3>
+                        <ul class="space-y-2 text-xl list-none">
+                            <li><span class="f-bangers text-yellow-500 text-2xl">1.</span> 4 Vinyetes (DIN-A4)</li>
+                            <li><span class="f-bangers text-yellow-500 text-2xl">2.</span> Segueix els plànols</li>
+                            <li><span class="f-bangers text-yellow-500 text-2xl">3.</span> ONOMATOPEIES!</li>
+                        </ul>
+                    </div>
+
+                    <!-- Idea Generator 2 -->
+                    <div
+                        class="bg-black p-4 rounded-xl border-4 border-yellow-400 relative transform -rotate-1 shadow-[4px_4px_0_white]">
+                        <p class="text-yellow-400 f-bangers text-2xl mb-2 text-center">QUI T'ATACA?? 🤖</p>
+                        <button onclick="generateIdea(2)"
+                            class="w-full btn-katie text-lg py-1 mb-2 bg-pink-500 text-white border-white">NOVA
+                            IDEA!</button>
+                        <div id="idea-box-2"
+                            class="bg-white min-h-[50px] flex items-center justify-center p-2 text-center f-marker text-lg">
+                            prem el botó!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Comic Layout Guide -->
+                <div class="grid grid-cols-2 gap-4 p-4 bg-black/20 rounded-xl border-2 border-dashed border-white">
+                    <div
+                        class="comic-panel h-32 md:h-40 flex flex-col justify-center items-center relative overflow-hidden group">
+                        <span class="f-bangers text-4xl text-pink-500 z-10">1</span>
+                        <span class="f-marker text-sm z-10">PLÀNOL GENERAL</span>
+                        <small class="z-10">Un Robot apareix...</small>
+                    </div>
+                    <div
+                        class="comic-panel h-32 md:h-40 flex flex-col justify-center items-center relative overflow-hidden group">
+                        <span class="f-bangers text-4xl text-cyan-500 z-10">2</span>
+                        <span class="f-marker text-sm z-10">PLÀNOL MITJÀ</span>
+                        <small class="z-10">L'atac comença!</small>
+                    </div>
+                    <div
+                        class="comic-panel h-32 md:h-40 flex flex-col justify-center items-center relative overflow-hidden group">
+                        <span class="f-bangers text-4xl text-yellow-500 z-10">3</span>
+                        <span class="f-marker text-sm z-10">PRIMER PLÀNOL</span>
+                        <small class="z-10">L'error del robot</small>
+                    </div>
+                    <div class="comic-panel h-32 md:h-40 flex flex-col justify-center items-center bg-yellow-200">
+                        <span class="f-bangers text-4xl text-black">4</span>
+                        <span class="f-marker text-sm">FINAL</span>
+                        <small>Lliure / Victòria!</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 4: TIMER & ACTIONS -->
+    <section id="slide4" class="slide">
+        <div class="flex flex-col items-center justify-center h-full w-full">
+            <h2 class="f-bangers text-8xl mb-8 text-white neon-title">MANS A L'OBRA!</h2>
+
+            <div class="flex flex-wrap justify-center gap-6 mb-12">
+                <!-- Sticker Clock SVG -->
+                <div class="relative group cursor-pointer">
+                    <div class="absolute inset-0 bg-pink-500 transform rotate-6 border-2 border-black"></div>
+                    <div
+                        class="relative bg-white p-6 border-2 border-black transform -rotate-3 transition-transform group-hover:rotate-0 w-64 text-center">
+                        <span class="f-bangers text-5xl block">45 min</span>
+                        <span class="f-marker">Parelles</span>
+                    </div>
+                </div>
+
+                <div class="relative group cursor-pointer">
+                    <div class="absolute inset-0 bg-cyan-400 transform -rotate-3 border-2 border-black"></div>
+                    <div
+                        class="relative bg-white p-6 border-2 border-black transform rotate-2 transition-transform group-hover:rotate-0 w-64 text-center">
+                        <span class="f-bangers text-5xl block">60 min</span>
+                        <span class="f-marker">Còmic</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-black p-8 border-4 border-yellow-400 rounded-xl relative shadow-[0_0_20px_var(--m-yellow)]">
+                <p class="text-white f-marker mb-2 text-center">COMPTE ENRERE</p>
+                <div id="timer" class="f-bangers text-9xl text-yellow-400 tracking-widest font-mono">120:00</div>
+                <button onclick="startTimer()"
+                    class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 btn-katie text-xl whitespace-nowrap">START
+                    ▶</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVIGATION -->
+    <div class="fixed bottom-6 w-full flex justify-center gap-8 z-50 pointer-events-none">
+        <button onclick="prevSlide()" class="btn-katie pointer-events-auto"
+            style="transform: rotate(2deg);">Previous</button>
+        <div id="dot-container"
+            class="bg-black/50 px-4 py-2 rounded-full flex gap-3 pointer-events-auto backdrop-blur-sm border-2 border-white/20">
+            <!-- Dots handled by JS -->
+        </div>
+        <button onclick="nextSlide()" class="btn-katie pointer-events-auto"
+            style="transform: rotate(-2deg);">Next</button>
+    </div>
+
+    <!-- LOGIC -->
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 4;
+
+        // IDEAS DATA
+        const ideas1 = [
+            "Menjant cereals de forma dramàtica",
+            "Fent-se un selfie mentre cau",
+            "Ballant 'floss' molt malament",
+            "Adormint-se a classe bavejant",
+            "Intentant atrapar una mosca",
+            "Manejant un patinet elèctric (fatal)",
+            "Bevent un refresc massa ràpid"
+        ];
+
+        const ideas2 = [
+            "La torradora llança foc com un drac",
+            "El mòbil et fa fer balls de TikTok obligat",
+            "L'aspiradora vol menjar-se el gat",
+            "La nevera et dispara glaçons",
+            "El microones converteix la pizza en monstre",
+            "Els auriculars et xiuxiuegen secrets",
+            "El rellotge va marxa enrere"
+        ];
+
+        function generateIdea(type) {
+            const list = type === 1 ? ideas1 : ideas2;
+            const el = document.getElementById(`idea-box-${type}`);
+
+            // Random exciting animation
+            el.style.transform = `scale(1.1) rotate(${Math.random() * 10 - 5}deg)`;
+            el.innerText = "...";
+            el.style.backgroundColor = type === 1 ? "var(--m-yellow)" : "var(--m-pink)";
+
+            setTimeout(() => {
+                const randomIdea = list[Math.floor(Math.random() * list.length)];
+                el.innerText = randomIdea;
+                el.style.transform = "scale(1) rotate(0deg)";
+                el.style.backgroundColor = "white";
+            }, 200);
+        }
+
+        function showSlide(n) {
+            // Hide all
+            document.querySelectorAll('.slide').forEach(s => {
+                s.classList.remove('active-slide');
+                s.classList.remove('pop-in');
+            });
+
+            // Show new
+            const active = document.getElementById('slide' + n);
+            active.classList.add('active-slide');
+            // Trigger pop in animation for content
+            active.classList.add('pop-in');
+
+            updateDots();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        function updateDots() {
+            const container = document.getElementById('dot-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= totalSlides; i++) {
+                const dot = document.createElement('div');
+                // Use fun shapes for dots
+                dot.className = `w-4 h-4 rounded-full border-2 border-black cursor-pointer transition-all ${i === currentSlide ? 'bg-yellow-400 scale-125' : 'bg-white hover:bg-gray-200'
+                    }`;
+                dot.onclick = () => { currentSlide = i; showSlide(i); };
+                container.appendChild(dot);
+            }
+        }
+
+        // Timer
+        let timeLeft = 120 * 60;
+        let timerId = null;
+
+        function startTimer() {
+            if (timerId) return;
+            const timerEl = document.getElementById('timer');
+
+            // Audio effect simulation (visual only)
+            timerEl.style.textShadow = "0 0 10px red";
+
+            timerId = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                timerEl.innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+                // Panic mode last minute
+                if (timeLeft < 60) {
+                    timerEl.style.color = "var(--m-pink)";
+                    timerEl.classList.add("shake"); // reuse animation
+                }
+
+                if (timeLeft <= 0) clearInterval(timerId);
+            }, 1000);
+        }
+
+        // Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initialize
+        window.onload = () => {
+            updateDots();
+        }
+    </script>
+</body>
+
+</html>
